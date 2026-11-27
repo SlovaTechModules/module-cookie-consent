@@ -37,6 +37,11 @@
     box-shadow: none;
 }
 
+/* Icons keep their size inside buttons that a theme pads (Luma: 7px 15px on every button). */
+.slova-cc svg {
+    flex-shrink: 0;
+}
+
 /* ---- banner -------------------------------------------------------------------------------- */
 
 .slova-cc-banner {
@@ -351,6 +356,7 @@
     justify-content: center;
     width: calc(2.75 * var(--slova-cc-u));
     height: calc(2.75 * var(--slova-cc-u));
+    padding: 0;
     color: var(--slova-cc-accent);
     background: var(--slova-cc-bg);
     border: 1px solid var(--slova-cc-border);
