@@ -7,7 +7,7 @@
  * The choice lives in one first-party cookie, {"v": version, "ts": unix time, "<code>": bool, ...}.
  * A cookie from another version counts as no choice, so raising the version asks everyone again.
  *
- * Public API (available as soon as this deferred script has run, before Alpine starts):
+ * Public API (available as soon as this deferred script has run):
  *   window.slovaConsent.has(code)      true when the category is allowed (required ones always are)
  *   window.slovaConsent.get()          {code: bool, ...}
  *   window.slovaConsent.isDecided()    whether the visitor has answered
@@ -22,8 +22,9 @@
  * <iframe data-consent="marketing" data-src="...">) are activated once every listed category
  * is allowed. Withdrawing a category reloads the page, so scripts that already ran stop.
  *
- * The Alpine component `slovaCookieConsent` is compatible with the Alpine CSP build: the
- * template references only properties and methods, never expressions.
+ * The banner and the preferences are driven by data attributes in templates/consent.phtml
+ * (data-slova-cc-action="acceptAll|rejectAll|open|close|save"), with no framework, so the same
+ * markup works on Hyvä and on Luma.
  */
 (function () {
     'use strict';
@@ -205,99 +206,137 @@
     }
     emit('slova:consent-ready');
 
-    // ---- banner and preferences (Alpine) ----------------------------------------------------
+    // ---- banner and preferences -------------------------------------------------------------
+    // Plain DOM, no framework: the same on Hyvä (Alpine) and Luma (RequireJS/Knockout), and no
+    // inline script or expression, so it runs under any Content Security Policy.
 
-    function slovaCookieConsent() {
-        return {
-            decided: decided,
-            open: false,
-            draft: {},
-            returnFocus: null,
+    var banner = root.querySelector('[data-slova-cc-banner]');
+    var overlay = root.querySelector('[data-slova-cc-overlay]');
+    var dialog = root.querySelector('[data-slova-cc-dialog]');
+    var reopen = root.querySelector('[data-slova-cc-reopen]');
+    var switches = root.querySelectorAll('input[data-category]:not([disabled])');
+    var isOpen = false;
+    var returnFocus = null;
 
-            init() {
-                if (cfg.accent) {
-                    this.$el.style.setProperty('--slova-cc-accent', cfg.accent);
-                }
-                var self = this;
-                window.addEventListener('slova:consent-updated', function () {
-                    self.decided = true;
-                    self.closeModal();
-                });
-                window.addEventListener('slova:consent-open', function () {
-                    self.openModal();
-                });
-                if (window.location.hash === '#cookie-settings') {
-                    this.openModal();
-                }
-            },
-
-            isBannerVisible() {
-                return !this.decided && !this.open;
-            },
-
-            isModalVisible() {
-                return this.open;
-            },
-
-            isReopenVisible() {
-                return this.decided && !this.open;
-            },
-
-            // Bound to each switch; the category is on the element.
-            isChecked() {
-                return this.draft[this.$el.getAttribute('data-category')] === true;
-            },
-
-            onToggle(event) {
-                this.draft[event.target.getAttribute('data-category')] = event.target.checked;
-            },
-
-            openModal() {
-                if (this.open) {
-                    return;
-                }
-                this.draft = window.slovaConsent.get();
-                this.returnFocus = document.activeElement;
-                this.open = true;
-                var dialog = this.$refs.dialog;
-                this.$nextTick(function () {
-                    if (window.hyva && typeof window.hyva.trapFocus === 'function') {
-                        window.hyva.trapFocus(dialog);
-                    } else {
-                        dialog.focus();
-                    }
-                });
-            },
-
-            closeModal() {
-                if (!this.open) {
-                    return;
-                }
-                this.open = false;
-                if (window.hyva && typeof window.hyva.releaseFocus === 'function') {
-                    window.hyva.releaseFocus(this.$refs.dialog);
-                }
-                if (this.returnFocus && typeof this.returnFocus.focus === 'function') {
-                    this.returnFocus.focus();
-                }
-                this.returnFocus = null;
-            },
-
-            acceptAll() {
-                window.slovaConsent.acceptAll();
-            },
-
-            rejectAll() {
-                window.slovaConsent.rejectAll();
-            },
-
-            savePreferences() {
-                window.slovaConsent.save(this.draft);
-            }
-        };
+    if (cfg.accent) {
+        root.style.setProperty('--slova-cc-accent', cfg.accent);
+    }
+    // Sizes are in --slova-cc-u (1rem). Luma sets the root font to 62.5% (10px), which would
+    // shrink everything; there the unit scales back to 16px, keeping the visitor's own zoom.
+    var rootSize = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
+    if (rootSize < 14) {
+        root.style.setProperty('--slova-cc-u', (16 / rootSize).toFixed(3) + 'rem');
     }
 
-    window.addEventListener('alpine:init', function () {
-        window.Alpine.data('slovaCookieConsent', slovaCookieConsent);
-    }, { once: true });
+    function show(element, visible) {
+        if (element) {
+            element.hidden = !visible;
+        }
+    }
+
+    function render() {
+        show(banner, !decided && !isOpen);
+        show(overlay, isOpen);
+        show(reopen, decided && !isOpen);
+    }
+
+    function focusable() {
+        return Array.prototype.filter.call(
+            dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+            function (element) { return element.offsetParent !== null; }
+        );
+    }
+
+    function openModal() {
+        if (isOpen || !dialog) {
+            return;
+        }
+        var current = window.slovaConsent.get();
+        Array.prototype.forEach.call(switches, function (input) {
+            input.checked = current[input.getAttribute('data-category')] === true;
+        });
+        returnFocus = document.activeElement;
+        isOpen = true;
+        render();
+        dialog.focus();
+    }
+
+    function closeModal() {
+        if (!isOpen) {
+            return;
+        }
+        isOpen = false;
+        render();
+        if (returnFocus && typeof returnFocus.focus === 'function' && returnFocus !== document.body) {
+            returnFocus.focus();
+        }
+        returnFocus = null;
+    }
+
+    function savePreferences() {
+        var draft = {};
+        Array.prototype.forEach.call(switches, function (input) {
+            draft[input.getAttribute('data-category')] = input.checked;
+        });
+        save(draft);
+    }
+
+    var actions = {
+        acceptAll: function () { window.slovaConsent.acceptAll(); },
+        rejectAll: function () { window.slovaConsent.rejectAll(); },
+        open: openModal,
+        close: closeModal,
+        save: savePreferences
+    };
+
+    root.addEventListener('click', function (event) {
+        if (event.target === overlay) {
+            closeModal();
+            return;
+        }
+        var button = event.target.closest && event.target.closest('[data-slova-cc-action]');
+        var action = button && actions[button.getAttribute('data-slova-cc-action')];
+        if (action) {
+            action();
+        }
+    });
+
+    // Esc closes the preferences; Tab and Shift+Tab stay inside them while they are open.
+    document.addEventListener('keydown', function (event) {
+        if (!isOpen) {
+            return;
+        }
+        if (event.key === 'Escape') {
+            closeModal();
+            return;
+        }
+        if (event.key !== 'Tab') {
+            return;
+        }
+        var items = focusable();
+        if (!items.length) {
+            event.preventDefault();
+            return;
+        }
+        var first = items[0];
+        var last = items[items.length - 1];
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    });
+
+    window.addEventListener('slova:consent-updated', function () {
+        isOpen = false;
+        render();
+    });
+    window.addEventListener('slova:consent-open', openModal);
+
+    render();
+    if (window.location.hash === '#cookie-settings') {
+        openModal();
+    }
 })();

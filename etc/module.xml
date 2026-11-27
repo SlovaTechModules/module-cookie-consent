@@ -6,7 +6,6 @@
         <sequence>
             <module name="Magento_Cookie"/>
             <module name="Magento_Store"/>
-            <module name="Hyva_Theme"/>
         </sequence>
     </module>
 </config>

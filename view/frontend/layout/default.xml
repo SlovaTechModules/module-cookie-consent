@@ -2,7 +2,8 @@
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
-        <!-- At the end of <body>: web/js/consent.js is deferred and must run before Alpine starts. -->
+        <!-- At the end of <body>, on every theme (Hyvä and Luma both have this container):
+             web/js/consent.js is deferred and finds the markup already parsed. -->
         <referenceContainer name="before.body.end">
             <block class="Magento\Framework\View\Element\Template"
                    name="slova.cookie.consent"

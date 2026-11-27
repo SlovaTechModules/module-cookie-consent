@@ -6,6 +6,9 @@
  * follows the theme's --color-primary unless an Accent Color is set in the admin.
  */
 .slova-cc {
+    /* The size unit: 1rem, or more on themes that shrink the root font (Luma sets it to 10px);
+       web/js/consent.js sets it then, before anything is shown. */
+    --slova-cc-u: 1rem;
     --slova-cc-accent: var(--color-primary, #1d4ed8);
     --slova-cc-on-accent: var(--color-on-primary, #fff);
     --slova-cc-text: #111827;
@@ -16,17 +19,22 @@
     --slova-cc-banner-border: var(--slova-cc-border);
     --slova-cc-overlay: rgb(17 24 39 / .6);
     --slova-cc-switch-off: #cbd5e1;
-    --slova-cc-radius: .5rem;
+    --slova-cc-radius: calc(.5 * var(--slova-cc-u));
     --slova-cc-z-banner: 30;
     --slova-cc-z-modal: 60;
 }
 
-.slova-cc [x-cloak] {
+/* The script shows and hides parts with the hidden attribute; the display rules below must not win. */
+.slova-cc [hidden] {
     display: none !important;
 }
 
+/* The theme's own button styles (Luma's gradients, shadows and hover colours) stay out. */
 .slova-cc button {
     font: inherit;
+    line-height: inherit;
+    text-shadow: none;
+    box-shadow: none;
 }
 
 /* ---- banner -------------------------------------------------------------------------------- */
@@ -34,13 +42,13 @@
 .slova-cc-banner {
     position: fixed;
     z-index: var(--slova-cc-z-banner);
-    right: 1rem;
-    bottom: 1rem;
-    left: 1rem;
+    right: var(--slova-cc-u);
+    bottom: var(--slova-cc-u);
+    left: var(--slova-cc-u);
     display: flex;
     flex-direction: column;
-    gap: .75rem;
-    padding: 1rem;
+    gap: calc(.75 * var(--slova-cc-u));
+    padding: var(--slova-cc-u);
     color: var(--slova-cc-text);
     background: var(--slova-cc-banner-bg);
     border: 1px solid var(--slova-cc-banner-border);
@@ -54,8 +62,8 @@
 }
 
 .slova-cc-banner__text {
-    margin: .25rem 0 0;
-    font-size: .875rem;
+    margin: calc(.25 * var(--slova-cc-u)) 0 0;
+    font-size: calc(.875 * var(--slova-cc-u));
     line-height: 1.4;
     color: var(--slova-cc-muted);
 }
@@ -64,11 +72,11 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .5rem;
+    gap: calc(.5 * var(--slova-cc-u));
 }
 
 .slova-cc-banner__actions .slova-cc-btn {
-    flex: 1 1 8rem;
+    flex: 1 1 calc(8 * var(--slova-cc-u));
 }
 
 .slova-cc-banner--bar {
@@ -82,30 +90,30 @@
 @media (min-width: 640px) {
     .slova-cc-banner--corner-right,
     .slova-cc-banner--corner-left {
-        bottom: 1.5rem;
-        max-width: 28rem;
+        bottom: calc(1.5 * var(--slova-cc-u));
+        max-width: calc(28 * var(--slova-cc-u));
     }
 
     .slova-cc-banner--corner-right {
-        right: 1.5rem;
+        right: calc(1.5 * var(--slova-cc-u));
         left: auto;
     }
 
     .slova-cc-banner--corner-left {
         right: auto;
-        left: 1.5rem;
+        left: calc(1.5 * var(--slova-cc-u));
     }
 
     .slova-cc-banner--bar {
         flex-direction: row;
         align-items: center;
         justify-content: center;
-        gap: 2rem;
-        padding: 1rem 1.5rem;
+        gap: calc(2 * var(--slova-cc-u));
+        padding: var(--slova-cc-u) calc(1.5 * var(--slova-cc-u));
     }
 
     .slova-cc-banner--bar .slova-cc-banner__body {
-        max-width: 48rem;
+        max-width: calc(48 * var(--slova-cc-u));
     }
 
     .slova-cc-banner--bar .slova-cc-banner__actions {
@@ -124,14 +132,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.5rem;
-    padding: .5rem 1rem;
+    min-height: calc(2.5 * var(--slova-cc-u));
+    padding: calc(.5 * var(--slova-cc-u)) var(--slova-cc-u);
     font-weight: 600;
     line-height: 1.25;
     color: var(--slova-cc-on-accent);
     background: var(--slova-cc-accent);
     border: 2px solid var(--slova-cc-accent);
-    border-radius: calc(var(--slova-cc-radius) - .125rem);
+    border-radius: calc(var(--slova-cc-radius) - calc(.125 * var(--slova-cc-u)));
     cursor: pointer;
 }
 
@@ -150,7 +158,7 @@
 }
 
 .slova-cc-text-btn {
-    padding: .25rem .5rem;
+    padding: calc(.25 * var(--slova-cc-u)) calc(.5 * var(--slova-cc-u));
     font-weight: 500;
     color: var(--slova-cc-accent);
     text-decoration: underline;
@@ -184,20 +192,20 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1rem;
+    padding: var(--slova-cc-u);
     background: var(--slova-cc-overlay);
 }
 
 .slova-cc-modal {
     position: relative;
     width: 100%;
-    max-width: 32rem;
+    max-width: calc(32 * var(--slova-cc-u));
     max-height: 85vh;
     overflow-y: auto;
-    padding: 1.5rem 1.5rem 1.25rem;
+    padding: calc(1.5 * var(--slova-cc-u)) calc(1.5 * var(--slova-cc-u)) calc(1.25 * var(--slova-cc-u));
     color: var(--slova-cc-text);
     background: var(--slova-cc-bg);
-    border-radius: calc(var(--slova-cc-radius) + .25rem);
+    border-radius: calc(var(--slova-cc-radius) + calc(.25 * var(--slova-cc-u)));
     box-shadow: 0 20px 25px -5px rgb(0 0 0 / .25);
 }
 
@@ -207,9 +215,9 @@
 
 .slova-cc-close {
     position: absolute;
-    top: .75rem;
-    right: .75rem;
-    padding: .25rem;
+    top: calc(.75 * var(--slova-cc-u));
+    right: calc(.75 * var(--slova-cc-u));
+    padding: calc(.25 * var(--slova-cc-u));
     color: var(--slova-cc-muted);
     background: none;
     border: 0;
@@ -217,19 +225,19 @@
 }
 
 .slova-cc-modal__title {
-    margin: 0 2rem 0 0;
-    font-size: 1.125rem;
+    margin: 0 calc(2 * var(--slova-cc-u)) 0 0;
+    font-size: calc(1.125 * var(--slova-cc-u));
     font-weight: 700;
 }
 
 .slova-cc-modal__intro {
-    margin: .25rem 0 .5rem;
-    font-size: .875rem;
+    margin: calc(.25 * var(--slova-cc-u)) 0 calc(.5 * var(--slova-cc-u));
+    font-size: calc(.875 * var(--slova-cc-u));
     color: var(--slova-cc-muted);
 }
 
 .slova-cc-category {
-    padding: .85rem 0;
+    padding: calc(.85 * var(--slova-cc-u)) 0;
     border-top: 1px solid var(--slova-cc-border);
 }
 
@@ -240,7 +248,7 @@
 .slova-cc-category__head {
     display: flex;
     align-items: center;
-    gap: .75rem;
+    gap: calc(.75 * var(--slova-cc-u));
 }
 
 .slova-cc-category__label {
@@ -249,21 +257,21 @@
 }
 
 .slova-cc-category__always {
-    font-size: .75rem;
+    font-size: calc(.75 * var(--slova-cc-u));
     color: var(--slova-cc-muted);
 }
 
 .slova-cc-category__description {
-    margin: .25rem 0 0;
-    font-size: .8125rem;
+    margin: calc(.25 * var(--slova-cc-u)) 0 0;
+    font-size: calc(.8125 * var(--slova-cc-u));
     color: var(--slova-cc-muted);
 }
 
 .slova-cc-modal__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: .5rem;
-    margin-top: 1.25rem;
+    gap: calc(.5 * var(--slova-cc-u));
+    margin-top: calc(1.25 * var(--slova-cc-u));
 }
 
 .slova-cc-modal__actions > * {
@@ -276,11 +284,13 @@
     position: relative;
     display: inline-block;
     flex: 0 0 auto;
-    width: 2.75rem;
-    height: 1.5rem;
+    width: calc(2.75 * var(--slova-cc-u));
+    height: calc(1.5 * var(--slova-cc-u));
 }
 
-.slova-cc-switch input {
+/* The real checkbox, invisible over the track. Specific enough to beat theme checkbox rules
+   (Luma's input[type="checkbox"]:disabled sets opacity .5, which would show it). */
+.slova-cc .slova-cc-switch input[type="checkbox"] {
     position: absolute;
     z-index: 1;
     inset: 0;
@@ -288,6 +298,7 @@
     height: 100%;
     margin: 0;
     opacity: 0;
+    appearance: none;
     cursor: pointer;
 }
 
@@ -304,8 +315,8 @@
     position: absolute;
     top: 2px;
     left: 2px;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: calc(1.25 * var(--slova-cc-u));
+    height: calc(1.25 * var(--slova-cc-u));
     background: #fff;
     border-radius: 9999px;
     box-shadow: 0 1px 2px rgb(0 0 0 / .2);
@@ -317,7 +328,7 @@
 }
 
 .slova-cc-switch input:checked + .slova-cc-switch__track::after {
-    transform: translateX(1.25rem);
+    transform: translateX(calc(1.25 * var(--slova-cc-u)));
 }
 
 .slova-cc-switch input:disabled {
@@ -333,13 +344,13 @@
 .slova-cc-reopen {
     position: fixed;
     z-index: var(--slova-cc-z-banner);
-    bottom: 1rem;
-    left: 1rem;
+    bottom: var(--slova-cc-u);
+    left: var(--slova-cc-u);
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: calc(2.75 * var(--slova-cc-u));
+    height: calc(2.75 * var(--slova-cc-u));
     color: var(--slova-cc-accent);
     background: var(--slova-cc-bg);
     border: 1px solid var(--slova-cc-border);

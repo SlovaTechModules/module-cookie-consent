@@ -3,9 +3,10 @@
  * Slova_CookieConsent — banner, preferences dialog and the corner settings button.
  * Copyright © Slova. Licensed under the MIT License, see LICENSE.
  *
- * The markup is the same for every visitor (safe in the full page cache); the Alpine
- * component in web/js/consent.js reads the consent cookie and decides what to show.
- * Styles are in web/css/consent.css: no Tailwind rebuild is needed.
+ * The markup is the same for every visitor (safe in the full page cache) and on every theme,
+ * Hyvä or Luma. Everything starts hidden; web/js/consent.js reads the consent cookie, decides
+ * what to show and handles the buttons through their data-slova-cc-action attribute.
+ * Styles are in web/css/consent.css: no Tailwind or LESS build is needed.
  */
 
 declare(strict_types=1);
@@ -32,13 +33,11 @@ $jsUrl = $block->getViewFileUrl('Slova_CookieConsent::js/consent.js');
 <script src="<?= $escaper->escapeUrl($jsUrl) ?>" defer></script>
 <div id="slova-cookie-consent"
      class="slova-cc"
-     x-data="slovaCookieConsent"
      data-slova-cookie-consent="<?= $escaper->escapeHtmlAttr($config->getJsConfig()) ?>"
-     @keydown.escape.window="closeModal"
 >
     <section class="slova-cc-banner <?= $escaper->escapeHtmlAttr($config->getPositionClass()) ?>"
-             x-cloak
-             x-show="isBannerVisible"
+             data-slova-cc-banner
+             hidden
              aria-labelledby="slova-cc-title"
     >
         <div class="slova-cc-banner__body">
@@ -56,29 +55,29 @@ $jsUrl = $block->getViewFileUrl('Slova_CookieConsent::js/consent.js');
         </div>
         <div class="slova-cc-banner__actions">
             <?php /* Accept and Reject look the same: EU regulators expect equal weight. */ ?>
-            <button type="button" class="slova-cc-btn" @click="rejectAll">
+            <button type="button" class="slova-cc-btn" data-slova-cc-action="rejectAll">
                 <?= $escaper->escapeHtml(__('Reject all')) ?>
             </button>
-            <button type="button" class="slova-cc-btn" @click="acceptAll">
+            <button type="button" class="slova-cc-btn" data-slova-cc-action="acceptAll">
                 <?= $escaper->escapeHtml(__('Accept all')) ?>
             </button>
-            <button type="button" class="slova-cc-text-btn" @click="openModal">
+            <button type="button" class="slova-cc-text-btn" data-slova-cc-action="open">
                 <?= $escaper->escapeHtml(__('Customize')) ?>
             </button>
         </div>
     </section>
 
-    <div class="slova-cc-overlay" x-cloak x-show="isModalVisible" @click.self="closeModal">
+    <div class="slova-cc-overlay" data-slova-cc-overlay hidden>
         <div class="slova-cc-modal"
              role="dialog"
              aria-modal="true"
              aria-labelledby="slova-cc-modal-title"
              tabindex="-1"
-             x-ref="dialog"
+             data-slova-cc-dialog
         >
             <button type="button"
                     class="slova-cc-close"
-                    @click="closeModal"
+                    data-slova-cc-action="close"
                     aria-label="<?= $escaper->escapeHtmlAttr(__('Close')) ?>"
                     title="<?= $escaper->escapeHtmlAttr(__('Close')) ?>"
             >
@@ -124,9 +123,6 @@ $jsUrl = $block->getViewFileUrl('Slova_CookieConsent::js/consent.js');
                                 <?php if ($category['required']): ?>
                                    checked
                                    disabled
-                                <?php else: ?>
-                                   :checked="isChecked"
-                                   @change="onToggle"
                                 <?php endif; ?>
                             >
                             <span class="slova-cc-switch__track" aria-hidden="true"></span>
@@ -139,13 +135,13 @@ $jsUrl = $block->getViewFileUrl('Slova_CookieConsent::js/consent.js');
             <?php endforeach; ?>
 
             <div class="slova-cc-modal__actions">
-                <button type="button" class="slova-cc-btn slova-cc-btn--outline" @click="rejectAll">
+                <button type="button" class="slova-cc-btn slova-cc-btn--outline" data-slova-cc-action="rejectAll">
                     <?= $escaper->escapeHtml(__('Reject all')) ?>
                 </button>
-                <button type="button" class="slova-cc-btn slova-cc-btn--outline" @click="acceptAll">
+                <button type="button" class="slova-cc-btn slova-cc-btn--outline" data-slova-cc-action="acceptAll">
                     <?= $escaper->escapeHtml(__('Accept all')) ?>
                 </button>
-                <button type="button" class="slova-cc-btn" @click="savePreferences">
+                <button type="button" class="slova-cc-btn" data-slova-cc-action="save">
                     <?= $escaper->escapeHtml(__('Save preferences')) ?>
                 </button>
             </div>
@@ -155,9 +151,9 @@ $jsUrl = $block->getViewFileUrl('Slova_CookieConsent::js/consent.js');
     <?php if ($config->showReopenButton()): ?>
         <button type="button"
                 class="slova-cc-reopen"
-                x-cloak
-                x-show="isReopenVisible"
-                @click="openModal"
+                data-slova-cc-reopen
+                data-slova-cc-action="open"
+                hidden
                 aria-label="<?= $escaper->escapeHtmlAttr(__('Cookie settings')) ?>"
                 title="<?= $escaper->escapeHtmlAttr(__('Cookie settings')) ?>"
         >

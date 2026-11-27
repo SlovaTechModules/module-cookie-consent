@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- **Luma.** The banner, the preferences and the corner settings button now work on Luma (and themes based on it) as well as on Hyvä, with the same settings, API and events. The storefront part is plain JavaScript driven by `data-slova-cc-action` attributes; Alpine.js is no longer used and Hyvä is no longer a Composer dependency.
+- **Sizes on Luma.** Sizes use the `--slova-cc-u` unit (1rem), raised by the script on themes that shrink the root font, as Luma does; theme button and checkbox styles no longer leak into the banner.
+- **Focus.** Tab and Shift+Tab stay inside the preferences while they are open, Esc and a click outside close them, and focus returns to where it was, on every theme.
+- **Magento 2.4.9 and PHP 8.5** supported. Adobe Commerce (on-premises and cloud) supported: the module adds no tables and touches no Commerce-only feature.
+- **Template overrides:** a theme copy of `consent.phtml` from 1.0.0 must be updated: the `x-data`, `x-show` and `@click` bindings are replaced by `data-slova-cc-*` attributes and `hidden` (see *Styling* in the README).
+
 ## 1.0.0
 
 First public release, free under the MIT License.

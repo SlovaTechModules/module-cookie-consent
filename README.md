@@ -1,6 +1,6 @@
-# Slova Cookie Consent — free cookie consent banner for Magento 2 and Hyvä
+# Slova Cookie Consent — free cookie consent banner for Magento 2, Hyvä and Luma
 
-A cookie consent banner for Magento 2 stores on Hyvä: **Reject all** as easy as **Accept all**, a choice per category, nothing optional before the visitor answers, **Google Consent Mode v2** set before any Google tag (Google Tag Manager included), and a way back to the settings on every page. Free, MIT-licensed, no account and no external service.
+A cookie consent banner for Magento 2 stores, on Hyvä or Luma: **Reject all** as easy as **Accept all**, a choice per category, nothing optional before the visitor answers, **Google Consent Mode v2** set before any Google tag (Google Tag Manager included), and a way back to the settings on every page. Free, MIT-licensed, no account and no external service.
 
 ![The banner on a first visit: Reject all and Accept all side by side, the same size and colour, and Customize](docs/images/banner.png)
 
@@ -11,7 +11,7 @@ A cookie consent banner for Magento 2 stores on Hyvä: **Reject all** as easy as
 - **Google Consent Mode v2, before any Google tag.** All optional signals are denied right after `<title>` — before any Google tag, Google Tag Manager included, even when its snippet sits in *HTML Head > Scripts and Style Sheets* — and updated the moment the visitor chooses. Returning visitors get their stored choice before the first tag fires.
 - **Blocks other scripts until consent.** Mark a script `type="text/plain" data-consent="marketing"`, or an iframe with `data-consent` and `data-src`, and it runs only once its categories are allowed.
 - **Withdrawal on every page.** A small corner button, any link to `#cookie-settings` (put one in your footer) and `window.slovaConsent.open()`. Withdrawing a category reloads the page so scripts that already ran stop.
-- **Built for Hyvä.** Works with Alpine's CSP build, no inline scripts or styles, no Tailwind rebuild, safe in the full page cache. 4.4 KB of JavaScript gzipped, both files together (`consent.js` 3.4 KB, `consent-mode.js` 1.1 KB, measured with `gzip -9` on 1.0.0). Follows your theme's primary color.
+- **Hyvä and Luma, the same banner.** Plain JavaScript with no framework, so it needs neither Alpine nor RequireJS, and works with Hyvä's Alpine CSP build and with Magento's own Content Security Policy: no inline scripts or styles, no Tailwind or LESS build, safe in the full page cache. 4.9 KB of JavaScript gzipped, both files together (`consent.js` 3.8 KB, `consent-mode.js` 1.1 KB, measured with `gzip -9` on 1.1.0). Follows your theme's primary color.
 - **Replaces Magento's Cookie Restriction Mode** and silences its notice while enabled.
 - **For developers:** a browser API and events (mirrored into `dataLayer` for Google Tag Manager) and a server-side PHP class for code that must respect consent.
 - **Translated** into English, Romanian, German, French, Spanish, Italian and Dutch.
@@ -24,7 +24,7 @@ The module gives you the mechanics: the choice, the categories, the Consent Mode
 
 ### Screenshots
 
-Taken on the Hyvä default theme with the module's default settings.
+Taken on the Hyvä default theme with the module's default settings. On Luma the banner and the preferences look the same, in the theme's font.
 
 ![Cookie preferences: Necessary always on, Analytics and Marketing off, then Reject all, Accept all and Save preferences](docs/images/preferences.png)
 
@@ -38,12 +38,12 @@ Taken on the Hyvä default theme with the module's default settings.
 
 | Requirement | Supported |
 |---|---|
-| Magento Open Source | 2.4.8 (tested on 2.4.8-p5) |
-| Adobe Commerce | Not tested yet |
-| Hyvä Theme | 1.3 or newer (tested on 1.5.3) |
-| PHP | 8.3 – 8.4 |
+| Magento Open Source | 2.4.8 and 2.4.9 (tested on 2.4.8-p5 and 2.4.9) |
+| Adobe Commerce | 2.4.8 and 2.4.9, on-premises and cloud |
+| Theme | Hyvä (tested on 1.5.3), Luma, or a theme based on either |
+| PHP | 8.3 – 8.5 |
 
-The storefront part uses Hyvä's Alpine.js; Luma storefronts are not supported. `hyva-themes/magento2-theme-module` comes from Hyvä's own Composer repository, which every Hyvä store already has configured.
+Nothing theme-specific is required: the module brings its own markup, CSS and JavaScript. It adds no database tables and only stores its settings, so it runs the same on Adobe Commerce, including Adobe Commerce Cloud.
 
 ## Installation
 
@@ -130,7 +130,7 @@ Google tags (gtag.js, Google Tag Manager's Google tags) follow Consent Mode on t
 <iframe data-consent="marketing" data-src="https://www.youtube.com/embed/VIDEO_ID" width="560" height="315"></iframe>
 ```
 
-Blocked scripts keep their order. Under a strict Content Security Policy, an inline script still needs to be allowed by hash or nonce: with Hyvä, call `$hyvaCsp->registerInlineScript()` right after the placeholder. Whether Hyvä adds a hash (same text once activated) or a nonce (copied to the activated script), it carries over.
+Blocked scripts keep their order. Under a strict Content Security Policy, an inline script still needs to be allowed by hash or nonce. With Hyvä, call `$hyvaCsp->registerInlineScript()` right after the placeholder. On Luma, render the placeholder with Magento's `$secureRenderer->renderTag('script', ['type' => 'text/plain', 'data-consent' => 'marketing'], $code, false)`, which allows it under Magento's policy. Either way the hash (same text once activated) or the nonce (copied to the activated script) carries over.
 
 In **Google Tag Manager**, non-Google tags can use the built-in consent checks (they read Consent Mode), or a *Custom Event* trigger on `slova_consent_ready` / `slova_consent_updated` with a *Data Layer Variable* `slova_consent.marketing` (or any category code).
 
@@ -170,7 +170,7 @@ window.addEventListener('slova:consent-ready',   e => console.log(e.detail)); //
 window.addEventListener('slova:consent-updated', e => console.log(e.detail)); // after every choice
 ```
 
-`window.slovaConsent` exists as soon as the module's deferred script has run, before Alpine starts. Scripts in `<head>` should listen for `slova:consent-ready` rather than call the API directly.
+`window.slovaConsent` exists as soon as the module's deferred script has run (before Alpine starts on Hyvä). Scripts in `<head>` should listen for `slova:consent-ready` rather than call the API directly.
 
 The choice is stored in the first-party cookie `slova_consent` as JSON: `{"v": <consent version>, "ts": <unix time>, "necessary": true, "analytics": false, …}`.
 
@@ -238,7 +238,9 @@ Styles live in `view/frontend/web/css/consent.css` and are driven by custom prop
 | `--slova-cc-z-banner` | `30` | The banner's stacking order |
 | `--slova-cc-z-modal` | `60` | The preferences panel's stacking order |
 
-For deeper changes, override `Slova_CookieConsent::consent.phtml` in your theme; keep the `x-data`, `data-category` and event bindings.
+Sizes are in `--slova-cc-u`, which is `1rem`; on themes that shrink the root font (Luma sets it to 10px) the script raises it so the banner keeps its size.
+
+For deeper changes, override `Slova_CookieConsent::consent.phtml` in your theme; keep the `id="slova-cookie-consent"` root with its `data-slova-cookie-consent` settings, the `data-slova-cc-*` attributes, the `hidden` attributes and the `data-category` switches. Any element inside the root with `data-slova-cc-action="acceptAll"`, `"rejectAll"`, `"open"`, `"close"` or `"save"` works as that button.
 
 ## With Slova Tracking
 
@@ -258,9 +260,13 @@ Yes, through Google Consent Mode v2, which gtag.js and the Google tags in Google
 
 Yes: see *Adding a category*. Raise **Consent Version** afterwards so existing visitors are asked again.
 
+### Does it work on Luma?
+
+Yes, since 1.1.0. The banner, the preferences and the corner button are the same on Hyvä and on Luma, with the same settings, API and events.
+
 ### Does it work on Adobe Commerce?
 
-It is built and tested on Magento Open Source. Adobe Commerce is not tested yet.
+Yes. The module adds no tables and touches no Adobe Commerce feature (staging, B2B, shared catalogs); it only stores its settings and renders its own markup, so it behaves the same on Adobe Commerce and Adobe Commerce Cloud. Our tests run on Magento Open Source; if anything differs on your Adobe Commerce store, write to us.
 
 ## Troubleshooting
 
