@@ -39,7 +39,7 @@ Taken on the Hyvä default theme with the module's default settings. On Luma the
 | Requirement | Supported |
 |---|---|
 | Magento Open Source | 2.4.8 and 2.4.9 (tested on 2.4.8-p5 and 2.4.9) |
-| Adobe Commerce | 2.4.8 and 2.4.9, on-premises and cloud |
+| Adobe Commerce | 2.4.8 and 2.4.9, on-premises and cloud (2.4.9 tested by Adobe) |
 | Theme | Hyvä (tested on 1.5.3), Luma, or a theme based on either |
 | PHP | 8.3 – 8.5 |
 
@@ -266,7 +266,7 @@ Yes, since 1.1.0. The banner, the preferences and the corner button are the same
 
 ### Does it work on Adobe Commerce?
 
-Yes. The module adds no tables and touches no Adobe Commerce feature (staging, B2B, shared catalogs); it only stores its settings and renders its own markup, so it behaves the same on Adobe Commerce and Adobe Commerce Cloud. Our tests run on Magento Open Source; if anything differs on your Adobe Commerce store, write to us.
+Yes. It passed Adobe Commerce Marketplace's technical review on Adobe Commerce 2.4.9 and Magento Open Source 2.4.9, both with PHP 8.5. The module adds no tables and touches no Adobe Commerce feature (staging, B2B, shared catalogs); it only stores its settings and renders its own markup, so it behaves the same on Adobe Commerce Cloud.
 
 ## Troubleshooting
 
